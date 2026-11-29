@@ -3,6 +3,14 @@
   var state = { q:'', cat:'', src:'', mode:'', main:'' };
   var $ = function(id){ return document.getElementById(id); };
 
+  // Conteggio totale dinamico: titolo della scheda e sottotitolo leggono il
+  // numero di ricette dai dati caricati (data.js), così restano giusti
+  // anche quando si aggiungono ricette.
+  var totalRecipes = R.length;
+  var totalEl = $('totalCount');
+  if(totalEl) totalEl.textContent = totalRecipes;
+  document.title = 'I Tramin · Il ricettario di casa — ' + totalRecipes + (totalRecipes === 1 ? ' ricetta' : ' ricette');
+
   function fmtTime(m){
     if(m == null) return '';
     if(m < 60) return m + ' min';
