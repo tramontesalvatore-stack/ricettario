@@ -1,6 +1,6 @@
 (function(){
   var R = window.RECIPES || [];
-  var state = { q:'', cat:'', src:'', mode:'' };
+  var state = { q:'', cat:'', src:'', mode:'', main:'' };
   var $ = function(id){ return document.getElementById(id); };
 
   function fmtTime(m){
@@ -45,14 +45,19 @@
   var allModes = {};
   R.forEach(function(r){ modesOf(r).forEach(function(m){ allModes[m] = 1; }); });
   fillSelect($('modeSel'), Object.keys(allModes).sort(), 'Tutti i metodi');
+  var MAIN_ORDER = ['Carne','Pesce','Verdure','Legumi','Uova','Pasta','Riso','Cereali','Altro'];
+  var presentMain = {};
+  R.forEach(function(r){ if(r.mainIngredient) presentMain[r.mainIngredient] = 1; });
+  fillSelect($('mainSel'), MAIN_ORDER.filter(function(t){ return presentMain[t]; }), 'Tutti gli ingredienti');
 
   $('q').addEventListener('input', function(e){ state.q = e.target.value.trim().toLowerCase(); apply(); });
   $('catSel').addEventListener('change', function(e){ state.cat = e.target.value; apply(); });
   $('srcSel').addEventListener('change', function(e){ state.src = e.target.value; apply(); });
   $('modeSel').addEventListener('change', function(e){ state.mode = e.target.value; apply(); });
+  $('mainSel').addEventListener('change', function(e){ state.main = e.target.value; apply(); });
   $('resetBtn').addEventListener('click', function(){
-    state = { q:'', cat:'', src:'', mode:'' };
-    $('q').value = ''; $('catSel').value = ''; $('srcSel').value = ''; $('modeSel').value = '';
+    state = { q:'', cat:'', src:'', mode:'', main:'' };
+    $('q').value = ''; $('catSel').value = ''; $('srcSel').value = ''; $('modeSel').value = ''; $('mainSel').value = '';
     apply();
   });
 
@@ -60,6 +65,7 @@
     if(state.cat && (r.course || r.category) !== state.cat) return false;
     if(state.src && r.source !== state.src) return false;
     if(state.mode && modesOf(r).indexOf(state.mode) === -1) return false;
+    if(state.main && r.mainIngredient !== state.main) return false;
     if(state.q){
       var hay = (r.title + ' ' + (r.ingredients || []).map(function(g){
         return (g.items || []).join(' ');
