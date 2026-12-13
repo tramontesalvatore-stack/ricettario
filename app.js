@@ -184,6 +184,10 @@
       r.steps.forEach(function(s){ h += '<li>' + esc(s) + '</li>'; });
       h += '</ol>';
     }
+    if(r.variant && r.variant.text){
+      h += '<h4>Variante: ' + esc(r.variant.mode || '') + '</h4>';
+      h += '<p>' + esc(r.variant.text) + '</p>';
+    }
     sheet.innerHTML = h;
     overlay.classList.add('open');
     document.body.style.overflow = 'hidden';
