@@ -95,6 +95,7 @@
     }
     h += '<div class="badges">';
     if(r.mode) h += '<span class="badge">' + esc(r.mode) + '</span>';
+    if(r.variant && r.variant.text) h += '<span class="badge var">+ variante</span>';
     if(r.source) h += '<span class="badge src">' + esc(r.source) + '</span>';
     if(r.allergens && r.allergens.length) h += '<span class="badge alg">allergeni: ' + esc(r.allergens.join(', ')) + '</span>';
     h += '</div></article>';
@@ -152,6 +153,17 @@
     });
     return h;
   }
+  function stepsHtml(r, method){
+    var h = '<h4>Procedimento</h4>';
+    if(method === 'variant' && r.variant && r.variant.text){
+      h += '<p>' + esc(r.variant.text) + '</p>';
+    } else if(r.steps && r.steps.length){
+      h += '<ol>';
+      r.steps.forEach(function(s){ h += '<li>' + esc(s) + '</li>'; });
+      h += '</ol>';
+    }
+    return h;
+  }
   function openDetail(slug){
     var r = null;
     R.forEach(function(x){ if(x.slug === slug) r = x; });
@@ -161,10 +173,13 @@
     h += '<div class="meta"><span>' + esc(r.course || r.category) + '</span>';
     if(r.servings) h += '<span>' + esc(r.servings) + '</span>';
     if(r.kcal) h += '<span>~' + esc(r.kcal) + ' kcal a porzione</span>';
-    if(r.timeMinutes != null) h += '<span>cottura: ' + fmtTime(r.timeMinutes) + '</span>';
+    if(r.timeMinutes != null) h += '<span id="timeSpan">cottura: ' + fmtTime(r.timeMinutes) + '</span>';
     h += '</div>';
     h += '<div class="badges" style="margin-top:8px">';
-    if(r.mode) h += '<span class="badge">' + esc(r.mode) + '</span>';
+    if(r.variant && r.variant.text){
+      h += '<button type="button" class="badge active" data-method="main">' + esc(r.mode || 'Classica') + '</button>';
+      h += '<button type="button" class="badge" data-method="variant">' + esc(r.variant.mode || 'Variante') + '</button>';
+    } else if(r.mode) h += '<span class="badge">' + esc(r.mode) + '</span>';
     if(r.source) h += '<span class="badge src">' + esc(r.source) + '</span>';
     h += '</div>';
     if(r.allergens && r.allergens.length){
@@ -179,19 +194,25 @@
       h += '<div class="scaleRow">Porzioni: <button type="button" id="svMinus" aria-label="Meno porzioni">−</button> <strong id="svCount">' + detailState.n + '</strong> <button type="button" id="svPlus" aria-label="Più porzioni">+</button> <span class="scaleNote" id="svNote"></span></div>';
     }
     h += '<div id="ingBox">' + ingredientsHtml(r, 1) + '</div>';
-    if(r.steps && r.steps.length){
-      h += '<h4>Procedimento</h4><ol>';
-      r.steps.forEach(function(s){ h += '<li>' + esc(s) + '</li>'; });
-      h += '</ol>';
-    }
-    if(r.variant && r.variant.text){
-      h += '<h4>Variante: ' + esc(r.variant.mode || '') + '</h4>';
-      h += '<p>' + esc(r.variant.text) + '</p>';
-    }
+    h += '<div id="stepsBox">' + stepsHtml(r, 'main') + '</div>';
     sheet.innerHTML = h;
     overlay.classList.add('open');
     document.body.style.overflow = 'hidden';
     $('closeBtn').addEventListener('click', closeDetail);
+    sheet.querySelectorAll('button[data-method]').forEach(function(b){
+      b.addEventListener('click', function(){
+        sheet.querySelectorAll('button[data-method]').forEach(function(x){ x.classList.remove('active'); });
+        b.classList.add('active');
+        var m = b.getAttribute('data-method');
+        $('stepsBox').innerHTML = stepsHtml(r, m);
+        var ts = $('timeSpan');
+        if(ts){
+          var t = (m === 'variant' && r.variant && r.variant.timeMinutes != null) ? r.variant.timeMinutes : r.timeMinutes;
+          ts.textContent = 'cottura: ' + fmtTime(t);
+        }
+        sheet.scrollTop = 0;
+      });
+    });
     var shareBtn = $('shareBtn');
     if(shareBtn) shareBtn.addEventListener('click', function(){
       var url = location.origin + location.pathname + '#ricetta=' + r.slug;
